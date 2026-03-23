@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SCTE Marker Analyzer</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header>
+        <h1>SCTE Marker Analyzer</h1>
+        <p>
+          Paste an HLS (.m3u8) or DASH (.mpd) URL to monitor manifest SCTE markers and
+          compare them with JW Player timed metadata events during playback.
+        </p>
+      </header>
+
+      <section class="panel">
+        <form id="analyze-form">
+          <label for="stream-url">Stream URL</label>
+          <input
+            id="stream-url"
+            name="stream-url"
+            type="url"
+            placeholder="https://example/live/playlist.m3u8"
+            required
+          />
+
+          <div class="grid two-cols">
+            <div class="controls-row">
+              <label for="jw-player-id">JW Player ID</label>
+              <input id="jw-player-id" type="text" placeholder="YOUR_PLAYER_ID" />
+              <p class="helper-text">Find your Player ID in the JW Player dashboard under Players</p>
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button type="submit" id="analyze-once">Analyze VOD Manifest</button>
+            <button type="button" id="start-monitoring">Analyze Live Manifest</button>
+            <button type="button" id="stop-monitoring" disabled>Stop</button>
+          </div>
+          <p class="helper-text">Manifest is polled every 3 seconds</p>
+          <div id="vod-scan-progress-wrap" class="vod-progress-wrap" hidden>
+            <div class="vod-progress-label" id="vod-scan-progress-label">Preparing VOD scan...</div>
+            <div class="vod-progress-track">
+              <div id="vod-scan-progress-bar" class="vod-progress-bar"></div>
+            </div>
+          </div>
+        </form>
+        <p id="status" class="status">Idle.</p>
+      </section>
+
+      <section class="panel grid two-cols">
+        <div>
+          <h2>Stream Summary</h2>
+          <dl id="summary-list"></dl>
+        </div>
+        <div>
+          <h2>Troubleshooting</h2>
+          <ul id="diagnostics-list" class="diagnostics"></ul>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Ad Marker Status</h2>
+        <div id="ad-marker-status" class="marker-status marker-status-idle">No data yet</div>
+        <p id="ad-marker-detail" class="helper-text">Run Analyze VOD Manifest or Analyze Live Manifest.</p>
+      </section>
+
+      <section class="panel" id="timeline-panel" hidden>
+        <h2>Ad Break Timeline</h2>
+        <div id="timeline" class="timeline"></div>
+      </section>
+
+      <section class="panel">
+        <h2>JW Player</h2>
+        <div id="jw-player" class="jw-player-box"></div>
+        <p class="helper-text">
+          Library URL is generated dynamically as
+          <code>https://cdn.jwplayer.com/libraries/{PLAYER_ID}.js</code>.
+        </p>
+      </section>
+
+      <section class="panel grid two-cols">
+        <div>
+          <h2>Event Log (SCTE Only)</h2>
+          <div id="event-summary-bar" class="event-summary-bar">No CUE markers detected yet.</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Source</th>
+                <th>Signal Type</th>
+                <th>Status</th>
+                <th>Wall Clock Time</th>
+                <th>Playback Position</th>
+                <th>Macros / Attributes</th>
+              </tr>
+            </thead>
+            <tbody id="events-body"></tbody>
+          </table>
+        </div>
+        <div>
+          <h2>Ad Breaks</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Start (s)</th>
+                <th>End (s)</th>
+                <th>Duration (s)</th>
+                <th>State</th>
+              </tr>
+            </thead>
+            <tbody id="breaks-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
